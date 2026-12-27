@@ -1,8 +1,9 @@
 import { EventType } from "@ag-ui/core";
 import { setTimeout as sleep } from "node:timers/promises";
 import { agUi, say, type Emit } from "./ag-ui.js";
+import { riskAgent } from "./mastra/agents/risk-checker.js";
 
-// Prepared answers, so this project needs no API key.
+// The Risk checker calls a real model. The other two send prepared answers.
 const TEAM = [
   {
     key: "docs",
@@ -19,14 +20,13 @@ const TEAM = [
   {
     key: "risk",
     name: "Risk checker",
-    pace: 90,
-    note: "Move one page first and keep the old service until its tests pass.",
+    agent: riskAgent,
   },
 ];
 
 async function research(
   member: (typeof TEAM)[number],
-  fail: boolean,
+  topic: string,
   emit: Emit,
   signal: AbortSignal,
 ) {
@@ -51,30 +51,48 @@ async function research(
     role: "assistant",
     subagentRunId,
   });
-  const words = member.note.split(" ");
-  for (const [index, word] of words.entries()) {
-    await sleep(member.pace, undefined, { signal });
-    if (fail && index === 5) {
-      await emit({
-        type: EventType.TEXT_MESSAGE_END,
-        messageId,
-        subagentRunId,
-      }); // close what is open
-      await status("failed");
-      await emit({
-        type: EventType.SUBAGENT_ERROR,
-        subagentRunId,
-        message: "The source did not answer.",
-      });
-      return;
+
+  let text = "";
+  try {
+    if (member.agent) {
+      const stream = await member.agent.stream(topic, { abortSignal: signal });
+      for await (const delta of stream.textStream) {
+        await emit({
+          type: EventType.TEXT_MESSAGE_CONTENT,
+          messageId,
+          delta,
+          subagentRunId,
+        });
+        text += delta;
+      }
+      // textStream ends quietly on an abort or a model error, so check both.
+      signal.throwIfAborted();
+      if (stream.error) throw stream.error;
+    } else {
+      for (const word of member.note.split(" ")) {
+        await sleep(member.pace, undefined, { signal });
+        await emit({
+          type: EventType.TEXT_MESSAGE_CONTENT,
+          messageId,
+          delta: `${word} `,
+          subagentRunId,
+        });
+        text += `${word} `;
+      }
     }
+  } catch (error) {
+    if (signal.aborted) throw error;
+    console.error(error);
+    await emit({ type: EventType.TEXT_MESSAGE_END, messageId, subagentRunId }); // close what is open
+    await status("failed");
     await emit({
-      type: EventType.TEXT_MESSAGE_CONTENT,
-      messageId,
-      delta: `${word} `,
+      type: EventType.SUBAGENT_ERROR,
       subagentRunId,
+      message: "The model did not answer.",
     });
+    return;
   }
+
   await emit({ type: EventType.TEXT_MESSAGE_END, messageId, subagentRunId });
   await emit({
     type: EventType.STATE_DELTA,
@@ -83,7 +101,7 @@ async function research(
       {
         op: "add",
         path: "/findings/-",
-        value: { from: member.name, text: member.note },
+        value: { from: member.name, text: text.trim() },
       },
       { op: "replace", path: `/progress/${member.key}`, value: "done" },
     ],
@@ -106,10 +124,6 @@ export const researchRoute = agUi(async ({ input, emit, signal }) => {
     },
   });
   // All three run at the same time, so their events arrive mixed together.
-  await Promise.all(
-    TEAM.map((m) =>
-      research(m, m.key === "risk" && topic.includes("fail"), emit, signal),
-    ),
-  );
+  await Promise.all(TEAM.map((m) => research(m, topic, emit, signal)));
   await say(emit, "The board is ready. Read the findings, then decide.");
 });
