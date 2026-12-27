@@ -1,0 +1,77 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #1c2430;
+  background: #f5f6f8;
+}
+body {
+  margin: 0;
+}
+nav {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: #fff;
+  border-bottom: 1px solid #dde1e7;
+}
+nav a {
+  color: #4a5565;
+  text-decoration: none;
+}
+nav a.active {
+  color: #1c2430;
+  font-weight: 600;
+}
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem 2rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.card {
+  background: #fff;
+  border: 1px solid #dde1e7;
+  border-radius: 10px;
+  padding: 1rem;
+}
+.card h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+.error {
+  color: #b3261e;
+}
+input,
+button {
+  font: inherit;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #b9c0ca;
+  border-radius: 6px;
+}
+button {
+  background: #1f5fbf;
+  border-color: #1f5fbf;
+  color: #fff;
+  cursor: pointer;
+}
+button.quiet {
+  background: #fff;
+  color: #1c2430;
+  border-color: #b9c0ca;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
