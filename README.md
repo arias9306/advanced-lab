@@ -37,7 +37,17 @@ Open <http://localhost:4200>. Keep these ports: the server's CORS origin and the
 - **Replay ×4** plays the last recorded run back at four times the speed, without the server.
 - To see one subagent fail while the others finish, change the model in `risk-checker.ts` to a name that doesn't exist.
 
-Only the Research page exists so far. The Refunds, Workshop and Screens links have no routes yet.
+## Try the refund desk
+
+The refund agent suggests an amount for each order. You approve, change, reject or skip each one, and the server only logs the refunds.
+
+**Find refunds** makes a paid model call. To use prepared amounts instead, start the server with the flag, or put `REFUNDS_IN_MEMORY=true` in `server/.env`:
+
+```bash
+REFUNDS_IN_MEMORY=true pnpm dev
+```
+
+The Workshop and Screens links have no routes yet.
 
 ## Where things are
 
@@ -46,7 +56,10 @@ Only the Research page exists so far. The Refunds, Workshop and Screens links ha
 | `server/src/index.ts` | HTTP server, CORS and routes |
 | `server/src/ag-ui.ts` | Turns a run function into an AG-UI event stream, including errors and aborts |
 | `server/src/research.ts` | The `POST /research` run and its three subagents |
+| `server/src/refunds.ts` | The `POST /refunds` run: suggestions, approvals and payment checks |
+| `server/src/mastra/agents/refund.ts` | The refund agent: model and instructions |
 | `server/src/mastra/agents/risk-checker.ts` | The Risk checker agent: model and instructions |
+| `web/src/app/refunds/refunds.ts` | The refund desk page |
 | `web/src/app/research/research.ts` | The page: starts, stops, records and replays runs |
 | `web/src/app/research/board.ts` | Pure function that applies one event to the board |
 | `web/src/app/research/replay-agent.ts` | An agent that plays back recorded events |

@@ -5,5 +5,5 @@ export const riskAgent = new Agent({
   name: "Risk checker",
   model: "openai/gpt-6-luna",
   instructions:
-    "You find the risks in a technical decision. Answer in two sentences.",
+    "You find the risks in a technical decision. Answer in two short sentences.",
 });
