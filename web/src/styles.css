@@ -4,6 +4,15 @@
   font-family: system-ui, sans-serif;
   color: #1c2430;
   background: #f5f6f8;
+
+  --a2ui-color-primary: #1f5fbf; /* the blue your app already uses */
+  --a2ui-color-surface: #fff; /* card background */
+  --a2ui-color-border: #dde1e7;
+  --a2ui-border-radius: 10px; /* card corners */
+  --a2ui-textfield-border-radius: 6px;
+  --a2ui-button-border-radius: 6px;
+  --a2ui-grid-base: 0.75rem;
+  --a2ui-list-padding: 0;
 }
 body {
   margin: 0;

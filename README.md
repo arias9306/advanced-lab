@@ -1,8 +1,14 @@
 # Advanced lab
 
-A lab for streaming multi-agent runs to a browser over the [AG-UI](https://docs.ag-ui.com) protocol. A Hono server runs three subagents in parallel, and an Angular app shows their progress live.
+A lab for learning [AG-UI](https://docs.ag-ui.com), which streams agent runs to a browser, and A2UI, which describes a screen as data. A Hono server runs the agents, and an Angular app shows the results.
 
-The Risk checker calls a real OpenAI model through [Mastra](https://mastra.ai). The other two subagents send prepared answers.
+| Page | What it shows | Calls a model |
+| --- | --- | --- |
+| Research | Three subagents running in parallel, with live progress | Yes, for the Risk checker |
+| Refunds | An agent that suggests refunds and waits for a person to approve them | Yes, unless you set a flag |
+| Workshop | A sign-up form that the server describes and Angular draws | No |
+
+The model calls go to OpenAI through [Mastra](https://mastra.ai). The Screens link has no page yet.
 
 ## Run it
 
@@ -12,7 +18,7 @@ You need Node.js, [pnpm](https://pnpm.io) and an OpenAI API key. Put the key in 
 OPENAI_API_KEY=your-key-here
 ```
 
-Without a key, the Risk checker fails and the other two still finish. Each run with a key makes one paid model call.
+Research and Refunds each make one paid model call per run. Without a key, the Risk checker fails while the other two subagents finish, and Refunds only works with its flag.
 
 `server` and `web` are separate projects, so install and start each one in its own terminal:
 
@@ -32,7 +38,7 @@ Open <http://localhost:4200>. Keep these ports: the server's CORS origin and the
 
 ## Try the research board
 
-- **Start** runs the three subagents. Their events arrive interleaved, and each subagent gets its own card.
+- **Start** runs the three subagents. The Risk checker uses a real model, and the other two send prepared answers. Their events arrive interleaved, and each subagent gets its own card.
 - **Stop** aborts the run in the browser and on the server.
 - **Replay ×4** plays the last recorded run back at four times the speed, without the server.
 - To see one subagent fail while the others finish, change the model in `risk-checker.ts` to a name that doesn't exist.
@@ -41,13 +47,21 @@ Open <http://localhost:4200>. Keep these ports: the server's CORS origin and the
 
 The refund agent suggests an amount for each order. You approve, change, reject or skip each one, and the server only logs the refunds.
 
-**Find refunds** makes a paid model call. To use prepared amounts instead, start the server with the flag, or put `REFUNDS_IN_MEMORY=true` in `server/.env`:
+To use prepared amounts instead of the model, start the server with the flag, or put `REFUNDS_IN_MEMORY=true` in `server/.env`:
 
 ```bash
 REFUNDS_IN_MEMORY=true pnpm dev
 ```
 
-The Workshop and Screens links have no routes yet.
+## Try the workshop form
+
+Press **Show the form**, fill it in and book a seat.
+
+- The name and email are checked in the browser. The age and coupon checks run on the server while you type.
+- The coupon is optional. `ANGULAR10` is the only valid code.
+- "Signals in practice" has one seat left. Book it, then show the form again and book it a second time to see the "full" message.
+
+Bookings are kept in memory, so restarting the server resets the seats.
 
 ## Where things are
 
@@ -57,12 +71,18 @@ The Workshop and Screens links have no routes yet.
 | `server/src/ag-ui.ts` | Turns a run function into an AG-UI event stream, including errors and aborts |
 | `server/src/research.ts` | The `POST /research` run and its three subagents |
 | `server/src/refunds.ts` | The `POST /refunds` run: suggestions, approvals and payment checks |
+| `server/src/workshop.ts` | The `POST /workshop` run: the form's components, data and booking rules |
+| `server/src/catalog.ts` | The A2UI components and server functions that a screen can use |
 | `server/src/mastra/agents/refund.ts` | The refund agent: model and instructions |
 | `server/src/mastra/agents/risk-checker.ts` | The Risk checker agent: model and instructions |
-| `web/src/app/refunds/refunds.ts` | The refund desk page |
-| `web/src/app/research/research.ts` | The page: starts, stops, records and replays runs |
+| `web/src/app/research/research.ts` | The research page: starts, stops, records and replays runs |
 | `web/src/app/research/board.ts` | Pure function that applies one event to the board |
 | `web/src/app/research/replay-agent.ts` | An agent that plays back recorded events |
+| `web/src/app/refunds/refunds.ts` | The refund desk page |
+| `web/src/app/workshop/workshop.ts` | The workshop page |
+| `web/src/app/a2ui/a2ui-link.ts` | Connects A2UI screens to AG-UI runs |
+| `web/src/app/a2ui/meter.ts` | The custom `Meter` component |
+| `web/src/styles.css` | Global styles and the A2UI theme variables |
 
 ## Checks
 
