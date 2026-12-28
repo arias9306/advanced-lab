@@ -7,8 +7,9 @@ A lab for learning [AG-UI](https://docs.ag-ui.com), which streams agent runs to 
 | Research | Three subagents running in parallel, with live progress | Yes, for the Risk checker |
 | Refunds | An agent that suggests refunds and waits for a person to approve them | Yes, unless you set a flag |
 | Workshop | A sign-up form that the server describes and Angular draws | No |
+| Screens | A read-only screen that a model designs to answer your question | Yes |
 
-The model calls go to OpenAI through [Mastra](https://mastra.ai). The Screens link has no page yet.
+The model calls go to OpenAI through [Mastra](https://mastra.ai).
 
 ## Run it
 
@@ -18,7 +19,7 @@ You need Node.js, [pnpm](https://pnpm.io) and an OpenAI API key. Put the key in 
 OPENAI_API_KEY=your-key-here
 ```
 
-Research and Refunds each make one paid model call per run. Without a key, the Risk checker fails while the other two subagents finish, and Refunds only works with its flag.
+Research and Refunds each make one paid model call per run, and Screens makes up to three. Without a key, the Risk checker fails while the other two subagents finish, Refunds only works with its flag, and Screens doesn't work.
 
 `server` and `web` are separate projects, so install and start each one in its own terminal:
 
@@ -63,6 +64,12 @@ Press **Show the form**, fill it in and book a seat.
 
 Bookings are kept in memory, so restarting the server resets the seats.
 
+## Try the screens page
+
+Ask a question about this month's spending, such as "Which budgets are nearly used up?", and press **Ask**. The model designs a screen from a small set of components, and the server adds the numbers, which are sample data in `screens.ts`.
+
+The server checks each design before showing it. If a design breaks the rules or uses data that doesn't exist, the model gets the error and tries again, up to three tries in total. The server logs each refused try.
+
 ## Where things are
 
 | File | What it does |
@@ -72,6 +79,7 @@ Bookings are kept in memory, so restarting the server resets the seats.
 | `server/src/research.ts` | The `POST /research` run and its three subagents |
 | `server/src/refunds.ts` | The `POST /refunds` run: suggestions, approvals and payment checks |
 | `server/src/workshop.ts` | The `POST /workshop` run: the form's components, data and booking rules |
+| `server/src/screens.ts` | The `POST /screens` run: the designer agent, its sample data and the design checks |
 | `server/src/catalog.ts` | The A2UI components and server functions that a screen can use |
 | `server/src/mastra/agents/refund.ts` | The refund agent: model and instructions |
 | `server/src/mastra/agents/risk-checker.ts` | The Risk checker agent: model and instructions |
@@ -80,6 +88,7 @@ Bookings are kept in memory, so restarting the server resets the seats.
 | `web/src/app/research/replay-agent.ts` | An agent that plays back recorded events |
 | `web/src/app/refunds/refunds.ts` | The refund desk page |
 | `web/src/app/workshop/workshop.ts` | The workshop page |
+| `web/src/app/screens/screens.ts` | The screens page |
 | `web/src/app/a2ui/a2ui-link.ts` | Connects A2UI screens to AG-UI runs |
 | `web/src/app/a2ui/meter.ts` | The custom `Meter` component |
 | `web/src/styles.css` | Global styles and the A2UI theme variables |
